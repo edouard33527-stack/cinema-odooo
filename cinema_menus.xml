@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu principal Cinema -->
+    <menuitem id="menu_cinema_root" name="Cinéma" sequence="10" web_icon="cinema_management,static/description/icon.png"/>
+
+    <!-- Sous-menus -->
+    <menuitem id="menu_cinema_programming" name="Programmation" parent="menu_cinema_root" sequence="10"/>
+    <menuitem id="menu_cinema_sales" name="Ventes" parent="menu_cinema_root" sequence="20"/>
+    <menuitem id="menu_cinema_configuration" name="Configuration" parent="menu_cinema_root" sequence="30"/>
+    <menuitem id="menu_cinema_reports" name="Rapports" parent="menu_cinema_root" sequence="40"/>
+
+    <!-- Menus Programmation -->
+    <menuitem id="menu_cinema_movie" name="Films" parent="menu_cinema_programming" sequence="10" action="action_cinema_movie"/>
+    <menuitem id="menu_cinema_session" name="Séances" parent="menu_cinema_programming" sequence="20" action="action_cinema_session"/>
+
+    <!-- Menus Ventes -->
+    <menuitem id="menu_cinema_reservation" name="Réservations" parent="menu_cinema_sales" sequence="10" action="action_cinema_reservation"/>
+    <menuitem id="menu_cinema_ticket" name="Billets" parent="menu_cinema_sales" sequence="20" action="action_cinema_ticket"/>
+
+    <!-- Menus Configuration -->
+    <menuitem id="menu_cinema_room" name="Salles" parent="menu_cinema_configuration" sequence="10" action="action_cinema_room"/>
+    <menuitem id="menu_cinema_genre" name="Genres" parent="menu_cinema_configuration" sequence="20" action="action_cinema_genre"/>
+    <menuitem id="menu_cinema_seat" name="Sièges" parent="menu_cinema_configuration" sequence="30" action="action_cinema_seat"/>
+</odoo>

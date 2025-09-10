@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue liste des salles -->
+    <record id="view_cinema_room_tree" model="ir.ui.view">
+        <field name="name">cinema.room.tree</field>
+        <field name="model">cinema.room</field>
+        <field name="arch" type="xml">
+            <tree string="Salles" decoration-muted="not active">
+                <field name="name"/>
+                <field name="capacity"/>
+                <field name="rows"/>
+                <field name="seats_per_row"/>
+                <field name="screen_type"/>
+                <field name="sound_system"/>
+                <field name="session_count"/>
+                <field name="occupancy_rate" widget="percentage"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="maintenance_mode" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue formulaire des salles -->
+    <record id="view_cinema_room_form" model="ir.ui.view">
+        <field name="name">cinema.room.form</field>
+        <field name="model">cinema.room</field>
+        <field name="arch" type="xml">
+            <form string="Salle">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_cinema_session_room)d" type="action" class="oe_stat_button" icon="fa-calendar">
+                            <field name="session_count" widget="statinfo" string="Séances"/>
+                        </button>
+                        <button name="%(action_cinema_seat_room)d" type="action" class="oe_stat_button" icon="fa-th">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="capacity"/></span>
+                                <span class="o_stat_text">Sièges</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nom de la salle"/></h1>
+                    </div>
+                    <group>
+                        <group string="Configuration">
+                            <field name="capacity"/>
+                            <field name="rows"/>
+                            <field name="seats_per_row"/>
+                        </group>
+                        <group string="Équipement">
+                            <field name="screen_type"/>
+                            <field name="sound_system"/>
+                            <field name="active"/>
+                            <field name="maintenance_mode"/>
+                        </group>
+                    </group>
+                    <group string="Statistiques" col="4">
+                        <field name="occupancy_rate" widget="percentage"/>
+                    </group>
+                    <notebook>
+                        <page string="Plan de salle">
+                            <field name="seat_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="row_number"/>
+                                    <field name="seat_number"/>
+                                    <field name="seat_type"/>
+                                    <field name="price_supplement" widget="monetary"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                    <field name="maintenance" widget="boolean_toggle"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Séances">
+                            <field name="session_ids" readonly="1">
+                                <tree>
+                                    <field name="movie_id"/>
+                                    <field name="start_time"/>
+                                    <field name="end_time"/>
+                                    <field name="state"/>
+                                    <field name="seats_sold"/>
+                                    <field name="occupancy_rate" widget="percentage"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action pour les salles -->
+    <record id="action_cinema_room" model="ir.actions.act_window">
+        <field name="name">Salles</field>
+        <field name="res_model">cinema.room</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre première salle !
+            </p>
+            <p>
+                Configurez les salles de votre cinéma avec leur capacité et équipement.
+            </p>
+        </field>
+    </record>
+
+    <!-- Vue liste des sièges -->
+    <record id="view_cinema_seat_tree" model="ir.ui.view">
+        <field name="name">cinema.seat.tree</field>
+        <field name="model">cinema.seat</field>
+        <field name="arch" type="xml">
+            <tree string="Sièges" editable="bottom">
+                <field name="room_id"/>
+                <field name="name"/>
+                <field name="row_number"/>
+                <field name="seat_number"/>
+                <field name="seat_type"/>
+                <field name="price_supplement" widget="monetary"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="maintenance" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action pour les sièges -->
+    <record id="action_cinema_seat" model="ir.actions.act_window">
+        <field name="name">Sièges</field>
+        <field name="res_model">cinema.seat</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'search_default_room_id': active_id}</field>
+    </record>
+
+    <!-- Action pour les sièges d'une salle -->
+    <record id="action_cinema_seat_room" model="ir.actions.act_window">
+        <field name="name">Sièges</field>
+        <field name="res_model">cinema.seat</field>
+        <field name="view_mode">tree</field>
+        <field name="domain">[('room_id', '=', active_id)]</field>
+        <field name="context">{'default_room_id': active_id}</field>
+    </record>
+</odoo>

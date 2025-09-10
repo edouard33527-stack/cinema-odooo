@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue liste des films -->
+    <record id="view_cinema_movie_tree" model="ir.ui.view">
+        <field name="name">cinema.movie.tree</field>
+        <field name="model">cinema.movie</field>
+        <field name="arch" type="xml">
+            <tree string="Films" decoration-success="state=='now_showing'" decoration-muted="state=='archived'">
+                <field name="poster" widget="image" width="50px" height="75px"/>
+                <field name="name"/>
+                <field name="director"/>
+                <field name="duration" widget="integer"/>
+                <field name="genre_ids" widget="many2many_tags"/>
+                <field name="age_rating"/>
+                <field name="state" widget="badge" decoration-success="state=='now_showing'" decoration-info="state=='coming_soon'"/>
+                <field name="session_count"/>
+                <field name="total_reservations"/>
+                <field name="base_price" widget="monetary"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue formulaire des films -->
+    <record id="view_cinema_movie_form" model="ir.ui.view">
+        <field name="name">cinema.movie.form</field>
+        <field name="model">cinema.movie</field>
+        <field name="arch" type="xml">
+            <form string="Film">
+                <header>
+                    <button name="action_set_now_showing" type="object" string="Mettre à l'affiche" 
+                            class="btn-primary" attrs="{'invisible': [('state', '=', 'now_showing')]}"/>
+                    <button name="action_archive" type="object" string="Archiver" 
+                            attrs="{'invisible': [('state', '=', 'archived')]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,coming_soon,now_showing,archived"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_cinema_session_movie)d" type="action" class="oe_stat_button" icon="fa-calendar">
+                            <field name="session_count" widget="statinfo" string="Séances"/>
+                        </button>
+                    </div>
+                    <field name="poster" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Titre du film"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="director"/>
+                            <field name="duration" widget="integer"/>
+                            <field name="release_date"/>
+                            <field name="age_rating"/>
+                            <field name="base_price" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="genre_ids" widget="many2many_tags"/>
+                            <field name="trailer_url" widget="url"/>
+                            <field name="total_reservations" readonly="1"/>
+                            <field name="total_revenue" widget="monetary" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Synopsis">
+                            <field name="description" placeholder="Synopsis du film..."/>
+                        </page>
+                        <page string="Acteurs">
+                            <field name="actors" placeholder="Acteurs principaux..."/>
+                        </page>
+                        <page string="Séances">
+                            <field name="session_ids" readonly="1">
+                                <tree>
+                                    <field name="room_id"/>
+                                    <field name="start_time"/>
+                                    <field name="end_time"/>
+                                    <field name="state"/>
+                                    <field name="seats_sold"/>
+                                    <field name="seats_available"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vue kanban des films -->
+    <record id="view_cinema_movie_kanban" model="ir.ui.view">
+        <field name="name">cinema.movie.kanban</field>
+        <field name="model">cinema.movie</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="poster"/>
+                <field name="director"/>
+                <field name="duration"/>
+                <field name="state"/>
+                <field name="base_price"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <img t-att-src="kanban_image('cinema.movie', 'poster', record.id.raw_value)" alt="Poster"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div class="o_kanban_record_subtitle">
+                                    <field name="director"/>
+                                </div>
+                                <div class="oe_kanban_bottom_left">
+                                    <field name="duration"/> min - <field name="base_price" widget="monetary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action pour les films -->
+    <record id="action_cinema_movie" model="ir.actions.act_window">
+        <field name="name">Films</field>
+        <field name="res_model">cinema.movie</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre premier film !
+            </p>
+            <p>
+                Ajoutez les films de votre cinéma avec toutes les informations nécessaires.
+            </p>
+        </field>
+    </record>
+
+    <!-- Vue liste des genres -->
+    <record id="view_cinema_genre_tree" model="ir.ui.view">
+        <field name="name">cinema.genre.tree</field>
+        <field name="model">cinema.genre</field>
+        <field name="arch" type="xml">
+            <tree string="Genres" editable="bottom">
+                <field name="name"/>
+                <field name="movie_count" readonly="1"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action pour les genres -->
+    <record id="action_cinema_genre" model="ir.actions.act_window">
+        <field name="name">Genres</field>
+        <field name="res_model">cinema.genre</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>
